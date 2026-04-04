@@ -7,11 +7,12 @@ from iot.serial_comm import temukan_port_arduino
 
 
 def cek_database():
-    """Memeriksa koneksi ke database PostgreSQL."""
+    """Memeriksa koneksi ke database (PostgreSQL atau SQLite)."""
     try:
         conn = db.get_koneksi()
         conn.close()
-        return 'OK'
+        mode = 'PostgreSQL' if db._USE_POSTGRES else f'SQLite ({db.SQLITE_PATH})'
+        return f'OK [{mode}]'
     except Exception as e:
         return f'GAGAL: {e}'
 
@@ -31,6 +32,8 @@ def cek_kamera(indeks=0):
 def cek_arduino():
     """Memeriksa apakah Arduino terdeteksi di port serial."""
     port = temukan_port_arduino()
+    if port == 'DEMO_MODE':
+        return 'OK [DEMO MODE — tanpa hardware]'
     if port:
         return f'OK ({port})'
     return 'GAGAL: Arduino tidak ditemukan'
@@ -41,12 +44,21 @@ def cek_tabel_database():
     try:
         conn = db.get_koneksi()
         cur = conn.cursor()
-        cur.execute(
-            "SELECT table_name FROM information_schema.tables"
-            " WHERE table_schema = 'public' AND table_name IN (%s, %s)",
-            ('sesi_parkir', 'log_akses')
-        )
-        tabel = [row[0] for row in cur.fetchall()]
+
+        if db._USE_POSTGRES:
+            cur.execute(
+                "SELECT table_name FROM information_schema.tables"
+                " WHERE table_schema = 'public' AND table_name IN (%s, %s)",
+                ('sesi_parkir', 'log_akses')
+            )
+            tabel = [row[0] for row in cur.fetchall()]
+        else:
+            cur.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+                " AND name IN ('sesi_parkir', 'log_akses')"
+            )
+            tabel = [row[0] for row in cur.fetchall()]
+
         cur.close()
         conn.close()
 

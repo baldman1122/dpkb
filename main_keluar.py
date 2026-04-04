@@ -120,10 +120,10 @@ def main():
     # Inisialisasi database
     db.init_database()
 
-    # Deteksi port Arduino otomatis
+    # Deteksi port Arduino (atau DEMO_MODE jika tanpa hardware)
     port = temukan_port_arduino()
     if not port:
-        logger.error('Arduino tidak ditemukan. Periksa koneksi USB.')
+        logger.error('Arduino tidak ditemukan dan mode demo gagal.')
         sys.exit(1)
 
     # Inisialisasi komponen (kamera index 1 untuk pintu keluar)

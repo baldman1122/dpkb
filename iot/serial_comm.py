@@ -1,109 +1,70 @@
-import serial
-import serial.tools.list_ports
-import time
+"""
+DEMO MODE — Simulasi IoT tanpa Arduino fisik.
+
+Modul ini menggantikan komunikasi serial Arduino dengan simulasi keyboard.
+Semua API tetap sama sehingga main_masuk.py dan main_keluar.py tidak perlu diubah.
+"""
+
 import threading
 import logging
 
 logger = logging.getLogger(__name__)
 
+DEMO_UID_DEFAULT = 'DEMO0001ABCD1234'
+
 
 def temukan_port_arduino():
-    """Mendeteksi port Arduino secara otomatis.
-
-    RF-IOT-04: Mencari port berdasarkan deskripsi yang mengandung
-    'Arduino', 'ttyACM', atau 'CH340' (driver umum Arduino clone).
-
-    Mengembalikan string nama port (misal 'COM3' atau '/dev/ttyACM0') atau None.
-    """
-    for port in serial.tools.list_ports.comports():
-        if any(kata in port.description for kata in ('Arduino', 'CH340', 'FTDI')):
-            logger.info('Arduino ditemukan di %s (%s)', port.device, port.description)
-            return port.device
-        if 'ttyACM' in port.device or 'ttyUSB' in port.device:
-            logger.info('Arduino ditemukan di %s (%s)', port.device, port.description)
-            return port.device
-
-    logger.warning('Arduino tidak ditemukan. Periksa koneksi USB.')
-    return None
+    """DEMO MODE: Mengembalikan port dummy (tanpa Arduino fisik)."""
+    logger.info('[DEMO] Mode tanpa Arduino — menggunakan simulasi keyboard')
+    return 'DEMO_MODE'
 
 
 class KomunikasiArduino:
-    """Mengelola komunikasi serial Python <-> Arduino.
+    """DEMO MODE: Simulasi komunikasi Arduino menggunakan input keyboard.
 
-    RF-IOT-02: Baudrate 9600, thread daemon untuk pembacaan non-blocking.
-    Python mengirim: BUKA, TOLAK.
-    Arduino mengirim: SIAP, KARTU:<UID_HEX>, PORTAL_TUTUP.
+    Tekan Enter untuk simulasi tap kartu dengan UID default,
+    atau ketik UID kustom lalu Enter.
     """
 
     def __init__(self, port, baudrate=9600, timeout=2):
-        """Inisialisasi koneksi serial ke Arduino.
-
-        Parameter:
-            port: Nama port serial (misal 'COM3' atau '/dev/ttyACM0').
-            baudrate: Kecepatan komunikasi (default 9600, jangan diubah tanpa update Arduino).
-            timeout: Timeout baca dalam detik.
-        """
-        self.ser = serial.Serial(port, baudrate, timeout=timeout)
-        time.sleep(2)  # Tunggu Arduino reset setelah koneksi serial dibuka
-
         self.callback_kartu = None
         self.callback_portal_tutup = None
         self._berjalan = True
 
-        self._thread = threading.Thread(target=self._baca_loop, daemon=True)
+        logger.info('[DEMO] Simulasi Arduino aktif (port=%s)', port)
+        print('\n[DEMO] Simulasi Arduino aktif — tanpa hardware.')
+        print('[DEMO] Tekan Enter untuk simulasi tap kartu RFID.\n')
+
+        self._thread = threading.Thread(target=self._simulasi_loop, daemon=True)
         self._thread.start()
 
-        logger.info('Koneksi serial dibuka: port=%s, baudrate=%d', port, baudrate)
-
-    def _baca_loop(self):
-        """Loop pembacaan data dari Arduino di thread terpisah (daemon)."""
+    def _simulasi_loop(self):
+        """Menunggu input keyboard sebagai simulasi tap kartu RFID."""
         while self._berjalan:
             try:
-                baris = self.ser.readline().decode('utf-8').strip()
-                if not baris:
-                    continue
-
-                if baris == 'SIAP':
-                    logger.info('Arduino siap')
-
-                elif baris.startswith('KARTU:'):
-                    uid = baris.split(':', 1)[1]
-                    logger.info('Kartu terdeteksi: %s...', uid[:8])
-                    if self.callback_kartu:
-                        self.callback_kartu(uid)
-
-                elif baris == 'PORTAL_TUTUP':
-                    logger.info('Portal telah ditutup')
-                    if self.callback_portal_tutup:
-                        self.callback_portal_tutup()
-
-                else:
-                    logger.debug('Data serial tidak dikenal: %s', baris)
-
+                uid = input('[DEMO] Tap kartu (Enter=default / ketik UID): ').strip()
+                if not uid:
+                    uid = DEMO_UID_DEFAULT
+                logger.info('[DEMO] Kartu disimulasikan: %s', uid[:8])
+                if self.callback_kartu:
+                    self.callback_kartu(uid)
+            except EOFError:
+                break
             except Exception as e:
                 if self._berjalan:
-                    logger.error('Error membaca serial: %s', e)
-
-    def kirim_perintah(self, perintah):
-        """Mengirim perintah ke Arduino.
-
-        Parameter:
-            perintah: String perintah ('BUKA' atau 'TOLAK').
-        """
-        self.ser.write((perintah + '\n').encode('utf-8'))
-        logger.info('Perintah dikirim: %s', perintah)
+                    logger.error('[DEMO] Error simulasi: %s', e)
 
     def buka_portal(self):
-        """Mengirim perintah BUKA ke Arduino."""
-        self.kirim_perintah('BUKA')
+        """DEMO: Simulasi portal dibuka."""
+        logger.info('[DEMO] >>> PORTAL DIBUKA <<<')
+        print('[DEMO] >>> PORTAL DIBUKA <<<')
 
     def tolak_akses(self):
-        """Mengirim perintah TOLAK ke Arduino."""
-        self.kirim_perintah('TOLAK')
+        """DEMO: Simulasi akses ditolak."""
+        logger.info('[DEMO] >>> AKSES DITOLAK <<<')
+        print('[DEMO] >>> AKSES DITOLAK <<<')
 
     def tutup(self):
-        """Menutup koneksi serial dan menghentikan thread pembacaan."""
+        """Menghentikan simulasi."""
         self._berjalan = False
-        if self.ser.is_open:
-            self.ser.close()
-            logger.info('Koneksi serial ditutup')
+        logger.info('[DEMO] Simulasi Arduino ditutup')
