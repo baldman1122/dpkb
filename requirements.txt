@@ -10,3 +10,23 @@ cryptography==42.0.5
 PyJWT==2.8.0
 requests==2.31.0
 numpy==1.26.4
+
+# PyTorch — Pilih sesuai GPU kamu:
+# ============================================
+# PILIHAN 1: CPU ONLY (recommended untuk MX350 / GPU CC < 7.5)
+# torch==2.0.0
+# torchvision==0.15.0
+
+# PILIHAN 2: GPU (CUDA 12.1 untuk GPU CC >= 7.5)
+# torch==2.2.2+cu121
+# torchvision==0.17.2+cu121
+# (jalankan: pip install --extra-index-url https://download.pytorch.org/whl/cu121)
+
+# PILIHAN 3: GPU (CUDA 11.6 untuk GPU CC 6.1 — MX350, GTX 9xx/10xx)
+# torch==1.13.1+cu116
+# torchvision==0.14.1+cu116
+# (jalankan: pip install --extra-index-url https://download.pytorch.org/whl/cu116)
+
+# Untuk branch demo ini, gunakan PILIHAN 1 (CPU) karena paling compatible
+torch==2.0.0
+torchvision==0.15.0
