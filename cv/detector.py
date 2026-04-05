@@ -1,12 +1,21 @@
 import cv2
 import os
 import logging
+import torch
 from ultralytics import YOLO
 from dotenv import load_dotenv
 
 load_dotenv()
 
 logger = logging.getLogger(__name__)
+
+# Patch torch.load untuk disable weights_only check (PyTorch 2.6+)
+_original_torch_load = torch.load
+def _patched_torch_load(f, *args, **kwargs):
+    if 'weights_only' not in kwargs:
+        kwargs['weights_only'] = False
+    return _original_torch_load(f, *args, **kwargs)
+torch.load = _patched_torch_load
 
 
 class DetektorPlat:
