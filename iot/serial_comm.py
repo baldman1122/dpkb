@@ -10,13 +10,13 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-DEMO_UID_DEFAULT = 'DEMO0001ABCD1234'
+DEMO_UID_DEFAULT = "DEMO0001ABCD1234"
 
 
 def temukan_port_arduino():
     """DEMO MODE: Mengembalikan port dummy (tanpa Arduino fisik)."""
-    logger.info('[DEMO] Mode tanpa Arduino — menggunakan simulasi keyboard')
-    return 'DEMO_MODE'
+    logger.info("[DEMO] Mode tanpa Arduino — menggunakan simulasi keyboard")
+    return "DEMO_MODE"
 
 
 class KomunikasiArduino:
@@ -31,9 +31,9 @@ class KomunikasiArduino:
         self.callback_portal_tutup = None
         self._berjalan = True
 
-        logger.info('[DEMO] Simulasi Arduino aktif (port=%s)', port)
-        print('\n[DEMO] Simulasi Arduino aktif — tanpa hardware.')
-        print('[DEMO] Tekan Enter untuk simulasi tap kartu RFID.\n')
+        logger.info("[DEMO] Simulasi Arduino aktif (port=%s)", port)
+        print("\n[DEMO] Simulasi Arduino aktif — tanpa hardware.")
+        print("[DEMO] Tekan Enter untuk simulasi tap kartu RFID.\n")
 
         self._thread = threading.Thread(target=self._simulasi_loop, daemon=True)
         self._thread.start()
@@ -42,29 +42,29 @@ class KomunikasiArduino:
         """Menunggu input keyboard sebagai simulasi tap kartu RFID."""
         while self._berjalan:
             try:
-                uid = input('[DEMO] Tap kartu (Enter=default / ketik UID): ').strip()
+                uid = input("[DEMO] Tap kartu (Enter=default / ketik UID): ").strip()
                 if not uid:
                     uid = DEMO_UID_DEFAULT
-                logger.info('[DEMO] Kartu disimulasikan: %s', uid[:8])
+                logger.info("[DEMO] Kartu disimulasikan: %s", uid[:8])
                 if self.callback_kartu:
                     self.callback_kartu(uid)
             except EOFError:
                 break
             except Exception as e:
                 if self._berjalan:
-                    logger.error('[DEMO] Error simulasi: %s', e)
+                    logger.error("[DEMO] Error simulasi: %s", e)
 
     def buka_portal(self):
         """DEMO: Simulasi portal dibuka."""
-        logger.info('[DEMO] >>> PORTAL DIBUKA <<<')
-        print('[DEMO] >>> PORTAL DIBUKA <<<')
+        logger.info("[DEMO] >>> PORTAL DIBUKA <<<")
+        print("[DEMO] >>> PORTAL DIBUKA <<<")
 
     def tolak_akses(self):
         """DEMO: Simulasi akses ditolak."""
-        logger.info('[DEMO] >>> AKSES DITOLAK <<<')
-        print('[DEMO] >>> AKSES DITOLAK <<<')
+        logger.info("[DEMO] >>> AKSES DITOLAK <<<")
+        print("[DEMO] >>> AKSES DITOLAK <<<")
 
     def tutup(self):
         """Menghentikan simulasi."""
         self._berjalan = False
-        logger.info('[DEMO] Simulasi Arduino ditutup')
+        logger.info("[DEMO] Simulasi Arduino ditutup")

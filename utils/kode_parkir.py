@@ -4,7 +4,7 @@ import os
 from dotenv import load_dotenv
 
 load_dotenv()
-SECRET = os.getenv('SECRET_KEY', 'demo-secret-key-not-for-production')
+SECRET = os.getenv("SECRET_KEY", "demo-secret-key-not-for-production")
 
 
 def buat_kode_parkir():
